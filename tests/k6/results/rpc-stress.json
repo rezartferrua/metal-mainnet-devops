@@ -1,0 +1,143 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "HTTP status is 200": {
+                    "name": "HTTP status is 200",
+                    "path": "::HTTP status is 200",
+                    "id": "b99cf5b69b226f5caf2d6bf2ec0a940e",
+                    "passes": 58442,
+                    "fails": 0
+                },
+                "valid RPC response": {
+                    "id": "9b4d787207c89ef2edfc8c528daa9828",
+                    "passes": 58442,
+                    "fails": 0,
+                    "name": "valid RPC response",
+                    "path": "::valid RPC response"
+                }
+            }
+    },
+    "metrics": {
+        "http_req_duration{expected_response:true}": {
+            "avg": 0.4933787302967048,
+            "min": 0.12655,
+            "med": 0.3393925,
+            "max": 59.219008,
+            "p(90)": 0.8874870000000001,
+            "p(95)": 1.10947555
+        },
+        "data_sent": {
+            "rate": 27820.214459363026,
+            "count": 10870212
+        },
+        "vus_max": {
+            "value": 300,
+            "min": 300,
+            "max": 300
+        },
+        "iteration_duration": {
+            "max": 1059.578082,
+            "p(90)": 1001.7098132000001,
+            "p(95)": 1001.9528278,
+            "avg": 1001.2171075200616,
+            "min": 1000.27722,
+            "med": 1001.1679409999999
+        },
+        "http_req_duration": {
+            "med": 0.3393925,
+            "max": 59.219008,
+            "p(90)": 0.8874870000000001,
+            "p(95)": 1.10947555,
+            "avg": 0.4933787302967048,
+            "min": 0.12655,
+            "thresholds": {
+                "p(95)<1000": false
+            }
+        },
+        "http_req_blocked": {
+            "med": 0.004219,
+            "max": 6.067471,
+            "p(90)": 0.006039,
+            "p(95)": 0.007017,
+            "avg": 0.005907979449710786,
+            "min": 0.00158
+        },
+        "vus": {
+            "max": 299,
+            "value": 5,
+            "min": 1
+        },
+        "http_req_waiting": {
+            "avg": 0.4381825710105706,
+            "min": 0.100998,
+            "med": 0.28020599999999996,
+            "max": 59.12852,
+            "p(90)": 0.8361939,
+            "p(95)": 1.0482917
+        },
+        "data_received": {
+            "count": 10928654,
+            "rate": 27969.785504843472
+        },
+        "http_req_receiving": {
+            "p(90)": 0.0532407,
+            "p(95)": 0.061957699999999984,
+            "avg": 0.036053073919441896,
+            "min": 0.008857,
+            "med": 0.033272499999999997,
+            "max": 3.62571
+        },
+        "http_reqs": {
+            "count": 58442,
+            "rate": 149.57104548044637
+        },
+        "http_req_tls_handshaking": {
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0
+        },
+        "http_req_sending": {
+            "avg": 0.01914308536668828,
+            "min": 0.005279,
+            "med": 0.013322,
+            "max": 1.386423,
+            "p(90)": 0.025034900000000002,
+            "p(95)": 0.032465699999999986
+        },
+        "iterations": {
+            "count": 58442,
+            "rate": 149.57104548044637
+        },
+        "http_req_connecting": {
+            "avg": 0.0008623398583210703,
+            "min": 0,
+            "med": 0,
+            "max": 5.983692,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 58442,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "checks": {
+            "passes": 116884,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        }
+    }
+}

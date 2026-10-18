@@ -32,3 +32,6 @@ compose.yaml.before-*
 
 # Local configuration backups
 compose.yaml.before-*
+
+# Local documentation backups
+*.before-stress-update

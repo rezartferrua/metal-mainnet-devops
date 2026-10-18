@@ -13,44 +13,56 @@
 
 ## Methodology
 
-The k6 test script is located at:
+Two k6 scripts were used:
 
-`tests/k6/rpc-baseline.js`
+- `tests/k6/rpc-baseline.js` for 1, 10, and 50 VU tests.
+- `tests/k6/rpc-stress.js` for the ramping stress test.
 
-Each virtual user repeatedly invokes the `eth_blockNumber` JSON-RPC
-method with a one-second sleep between iterations.
+Both scripts send local JSON-RPC `eth_blockNumber` requests to
+`http://127.0.0.1:8545` and validate the HTTP response and
+JSON-RPC result.
 
-The test checks:
-- HTTP response status is 200.
-- The JSON-RPC response contains a valid result.
+The baseline script includes a one-second sleep per virtual user.
+Its thresholds require p95 latency below 1,000 ms and HTTP
+failure rate below 1%.
 
-Configured thresholds:
-- 95th percentile response latency below 1,000 ms.
-- Failed HTTP request rate below 1%.
+The stress test ramps from 0 to 300 VUs in six one-minute stages,
+followed by a 30-second ramp-down. Its thresholds also check
+response validity. All configured thresholds passed.
 
-Three load levels were tested: 1, 10, and 50 virtual users.
+These tests measure lightweight local RPC responsiveness, not
+blockchain synchronization throughput.
 
 ## Results
 
-| VUs | Duration | Requests | Throughput | Average latency | p95 latency | Maximum latency | Errors |
-|-----|----------|----------|------------|-----------------|-------------|-----------------|--------|
-| 1 | 30 s | 30 | ~1 req/s | 0.43 ms | 0.61 ms | 0.94 ms | 0% |
-| 10 | 60 s | 600 | 9.98 req/s | 0.74 ms | 1.13 ms | 3.89 ms | 0% |
-| 50 | 60 s | 3,000 | 49.89 req/s | 1.22 ms | 2.82 ms | 12.26 ms | 0% |
+| Test | Requests | Avg throughput | Avg latency | p95 | Max latency | Errors |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 VU, 30s | 30 | ~1 req/s | 0.598 ms | 2.06 ms | 2.83 ms | 0% |
+| 10 VUs, 60s | 600 | 9.98 req/s | 0.842 ms | 1.68 ms | 3.02 ms | 0% |
+| 50 VUs, 60s | 3,000 | 49.88 req/s | 1.37 ms | 2.87 ms | 22.78 ms | 0% |
+| Ramp to 300 VUs, 390s | 58,442 | 149.57 req/s | 0.493 ms | 1.10 ms | 59.21 ms | 0% |
 
-Total requests: 3,630.
+**Total: 62,072 requests, zero observed failures.**
 
-All HTTP requests and JSON-RPC validation checks passed.
+The stress test ramped through 50, 100, 150, 200, 250 and 300
+virtual users, then ramped down to zero. Its average throughput
+includes the entire ramping period and is not a sustained peak.
+All 116,884 JSON-RPC validation checks passed.
 
-Saved k6 results:
+Scripts:
+- `tests/k6/rpc-baseline.js`
+- `tests/k6/rpc-stress.js`
+
+Saved results:
 - `tests/k6/results/rpc-10vus.json`
 - `tests/k6/results/rpc-50vus.json`
+- `tests/k6/results/rpc-stress.json`
 
-The 1-VU baseline results were recorded from terminal output.
+The 1-VU results were recorded from terminal output.
 
 ## Resource utilization
 
-After testing, the observed container memory usage was approximately:
+During an earlier observation period, container memory usage was approximately:
 
 | Service | Memory usage |
 |---------|--------------|
@@ -69,7 +81,7 @@ Configured memory limits:
 - Alertmanager: 128 MiB
 - Node Exporter: 128 MiB
 
-Additional host observations:
+Additional host observations from that earlier period:
 - Peak CPU usage over the sampled hour: approximately 8.7%.
 - Minimum available RAM over the sampled hour: approximately 2.50 GiB.
 - Approximately 179 GiB of disk space remained available.
@@ -77,62 +89,102 @@ Additional host observations:
 - No OOM kills were observed for the blockchain clients.
 
 The one-hour CPU and memory measurements are not isolated
-exclusively to the k6 test intervals.
+to the k6 test intervals and were not specifically captured
+during the latest 300-VU stress test.
 
 ## Analysis
 
-RPC latency increased modestly as the number of virtual users rose.
+All four tests completed without HTTP failures or invalid JSON-RPC
+responses. At 50 VUs, the baseline achieved approximately 49.88
+requests/second with p95 latency of 2.87 ms.
 
-At 50 VUs, the node processed approximately 50 lightweight RPC
-requests per second with no observed errors and a p95 latency
-below 3 ms.
+The ramping stress test completed 58,442 requests with zero failures
+and p95 latency of 1.10 ms across the entire run.
 
-These results suggest that CPU and memory were not the primary
-bottlenecks for this particular workload.
+The stress test used changing concurrency and was conducted separately
+from the baseline tests. Differences in latency between these runs
+do not establish a causal performance improvement.
 
-## Optimization decisions
+These results demonstrate responsiveness for lightweight local RPC
+requests, not maximum sustainable throughput.
 
-1. Retain the existing container memory limits because the measured
-   workload did not demonstrate memory pressure or OOM failures.
+## Optimization decisions and trade-offs
 
-2. Keep the JSON-RPC endpoint bound to localhost to avoid exposing
-   an unauthenticated administrative or application endpoint publicly.
+1. **RPC access:** Keep JSON-RPC bound to localhost. Remote access
+   should use SSH tunneling or an authenticated reverse proxy.
+   Public exposure increases security and resource-exhaustion risks.
 
-3. Retain Prometheus monitoring of node availability, synchronization
-   progress, CPU, memory, and disk usage.
+2. **Memory limits:** Retain the current 4 GiB execution-client and
+   1 GiB consensus-client limits. Monitor usage during synchronization
+   and adjust only if measurements indicate pressure.
 
-4. Avoid changing client resource settings without evidence of a
-   specific bottleneck.
+3. **L1 RPC concurrency:** Increasing concurrency may improve
+   derivation throughput but can increase upstream load and trigger
+   provider limits. Restrictive concurrency can protect upstream
+   services while slowing synchronization.
 
-5. Consider configuring swap for additional resilience on a
-   memory-constrained VPS, after evaluating disk performance.
+4. **RPC batching:** Larger L1 request batches may reduce request
+   overhead, but provider batch limits and response sizes must be
+   considered. Benchmark changes rather than assuming improvement.
 
-6. Investigate the L2 derivation stall separately from RPC
-   request-handling performance.
+5. **L1 polling:** More frequent polling can detect new L1 data
+   sooner but increases request volume. Longer intervals reduce
+   traffic at the cost of potentially slower detection.
+
+6. **Storage:** Monitor disk latency, IOPS, throughput, and free
+   space during synchronization. Database performance can affect
+   block import and historical RPC queries.
+
+7. **Swap:** Consider modest swap capacity for resilience on a
+   memory-constrained VPS, after evaluating storage performance.
+   Swap does not replace adequate physical memory.
+
+8. **Synchronization:** Investigate consensus/execution forkchoice
+   coordination and derivation resets separately from RPC latency.
+   A responsive RPC endpoint does not prove that blocks are advancing.
+
+9. **Monitoring:** Retain availability, derivation-error, and stalled
+   block-height alerts. Process uptime alone is insufficient to
+   establish blockchain synchronization health.
+
+No optimization is claimed to have improved throughput without
+controlled before-and-after measurements.
 
 ## Limitations
 
-The load tests use only the lightweight `eth_blockNumber` method.
+The tests use only the lightweight `eth_blockNumber` RPC method.
 
-They do not measure:
-- Maximum sustainable RPC throughput.
-- Heavy methods such as historical logs or complex state queries.
+They do not establish:
+- Maximum sustainable RPC throughput or a breaking point.
+- Performance of expensive historical or state queries.
 - Performance under geographically distributed clients.
 - Performance of a fully synchronized blockchain node.
-- Long-duration load, disk I/O saturation, or database growth.
+- Long-duration stability or disk I/O saturation.
 
-The node had not completed synchronization during testing.
+The Metal mainnet node began synchronization and imported L2
+blocks from height 0 to 1,027. However, canonical block
+progression subsequently stalled at height 1,027.
 
-Consequently, these results demonstrate local JSON-RPC responsiveness,
-not production readiness or maximum blockchain node capacity.
+Full synchronization was not required for this evaluation,
+but the stalled state is an operational limitation.
+
+The resource measurements in this report were collected during
+an earlier observation period, not specifically during the
+latest stress test.
 
 ## Conclusion
 
-The deployment successfully served 3,630 lightweight JSON-RPC
-requests across three load levels without errors.
+The deployment served 62,072 lightweight JSON-RPC requests
+across four test scenarios with zero observed failures.
 
-At approximately 50 requests per second, observed latency remained
-low and the host retained substantial CPU and memory headroom.
+The ramping stress test reached approximately 300 virtual
+users and averaged 149.57 requests/second over the complete
+run, with p95 latency of 1.10 ms.
 
-Further testing should follow resolution of the synchronization stall,
-using heavier RPC methods and longer sustained workloads.
+These results demonstrate successful RPC handling at the
+tested load levels. They do not establish maximum throughput
+or production readiness.
+
+Further testing should follow resolution of the synchronization
+stall and include heavier RPC methods, sustained fixed-load
+tests, and resource measurements collected during each test.

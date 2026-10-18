@@ -115,6 +115,22 @@ Then open `http://127.0.0.1:3000`.
 
 The Grafana username is `admin`; the password is configured in `.env`.
 
+## Reviewer Access
+
+Simply Staking reviewers can use their existing VM SSH credentials.
+
+SSH tunnel:
+`ssh -L 3000:localhost:3000 -L 9090:localhost:9090 -L 9093:localhost:9093 USER@SERVER_IP`
+
+| Service | URL | Credentials |
+|---|---|---|
+| Grafana | http://localhost:3000 | `admin`; password in `/opt/metal-node/.env` |
+| Prometheus | http://localhost:9090 | No application login |
+| Alertmanager | http://localhost:9093 | No application login |
+
+All three services are accessible through the SSH tunnel.
+The Grafana password is stored as `GRAFANA_ADMIN_PASSWORD` on the VM.
+
 ## RPC verification
 
 Check the Metal chain ID:
@@ -189,28 +205,18 @@ Email notification delivery was tested successfully.
 
 ## Load testing
 
-Grafana k6 is used to test the local JSON-RPC endpoint.
+Grafana k6 tested the local `eth_blockNumber` JSON-RPC endpoint.
 
-Test script:
+- Baseline: `tests/k6/rpc-baseline.js` (1, 10, 50 VUs).
+- Stress: `tests/k6/rpc-stress.js` (ramp to 300 VUs).
+- Total: **62,072 requests, zero observed failures**.
+- Stress test: 58,442 requests, 149.57 req/s average, 1.10 ms p95.
+- Results: `tests/k6/results/`.
 
-```text
-tests/k6/rpc-baseline.js
-```
+Run the stress test with `k6 run tests/k6/rpc-stress.js`.
 
-Example:
-
-```bash
-k6 run --vus 10 --duration 60s tests/k6/rpc-baseline.js
-```
-
-Saved results:
-
-```text
-tests/k6/results/rpc-10vus.json
-tests/k6/results/rpc-50vus.json
-```
-
-See `docs/performance.md` for measured results and optimization analysis.
+These results do not establish maximum sustainable throughput.
+See `docs/performance.md` for methodology, results, and limitations.
 
 ## Operational checks
 
@@ -236,22 +242,29 @@ Inspect recent Prometheus alerts through the local Prometheus UI.
 
 ## Synchronization status and limitations
 
-The Metal execution client successfully connected to peers and
-advanced its local unsafe L2 head to block 40,273,131.
+The Metal mainnet execution client started from block 0 and
+successfully imported L2 blocks through height 1,027.
+Peer connectivity and JSON-RPC block-height queries were verified.
 
-However, at the time of testing, forward L2 progress was stalled.
-The op-node derivation pipeline had not established nonzero active
-synchronization heads, despite loading previously persisted L2 heads.
+Canonical L2 block progression subsequently stalled at height
+1,027. The op-node logs showed repeated derivation resets and
+forkchoice synchronization errors.
 
-The deployment therefore demonstrates initial synchronization and
-working local RPC, but **does not claim to be fully synchronized or
-production-ready**.
+Prometheus detected the stalled block height, fired the
+`MetalL2SyncStalled` alert, and Alertmanager successfully
+delivered an email notification.
 
-Troubleshooting included reviewing client logs, L1 execution RPC
-connectivity, Beacon API connectivity, and configuring a secondary
-Beacon endpoint for historical blob retrieval.
+The assignment does not require full synchronization.
+This deployment demonstrates that synchronization started,
+but it does not claim continuous healthy synchronization,
+full synchronization, or production readiness.
 
-Further investigation of the derivation pipeline is required.
+Supporting evidence:
+- `docs/evidence/sync-status.md`
+- `docs/evidence/sync-block-number.json`
+
+Further investigation of consensus/execution coordination
+and the derivation pipeline is required.
 
 ## Security considerations
 
