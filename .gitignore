@@ -1,0 +1,34 @@
+# Credentials and environment files
+.env
+.env.*
+!.env.example
+jwt/
+monitoring/alertmanager/secrets/
+
+# Blockchain databases
+data/
+
+# Docker Compose backups
+compose.yaml.bak
+compose.yaml.backup
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Local configuration backups
+compose.yaml.before-*
+
+# Local configuration backups
+compose.yaml.before-*

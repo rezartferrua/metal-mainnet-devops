@@ -1,0 +1,159 @@
+name: metal-node
+
+services:
+  op-reth:
+    image: us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.3.3
+    container_name: metal-op-reth
+    restart: unless-stopped
+    entrypoint: ["op-reth"]
+    command:
+      - node
+      - --chain=metal
+      - --datadir=/data
+      - --http
+      - --http.addr=0.0.0.0
+      - --http.port=8545
+      - --http.api=eth,net,web3
+      - --authrpc.addr=0.0.0.0
+      - --authrpc.port=8551
+      - --authrpc.jwtsecret=/jwt/jwt.hex
+      - --metrics=0.0.0.0:9001
+      - --port=30303
+      - --discovery.port=30303
+    ports:
+      - "127.0.0.1:8545:8545"
+      - "30303:30303/tcp"
+      - "30303:30303/udp"
+    volumes:
+      - ./data/reth:/data
+      - ./jwt:/jwt:ro
+    mem_limit: 4g
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+    networks:
+      - metal-internal
+
+  op-node:
+    image: us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.19.3
+    container_name: metal-op-node
+    restart: unless-stopped
+    entrypoint: ["op-node"]
+    command:
+      - --network=metal-mainnet
+      - --l1=${L1_RPC_URL}
+      - --l1.beacon=${L1_BEACON_URL}
+      - --l1.beacon-fallbacks=https://eth.blobs.pinax.network
+      - --l1.rpckind=basic
+      - --l2=http://op-reth:8551
+      - --l2.jwt-secret=/jwt/jwt.hex
+      - --l2.enginekind=reth
+      - --syncmode=consensus-layer
+      - --rpc.addr=0.0.0.0
+      - --rpc.port=9545
+      - --metrics.enabled
+      - --metrics.addr=0.0.0.0
+      - --metrics.port=7300
+      - --p2p.priv.path=/data/p2p_priv.txt
+      - --p2p.peerstore.path=/data/peerstore
+      - --p2p.discovery.path=/data/discovery
+    ports:
+      - "127.0.0.1:9545:9545"
+    volumes:
+      - ./data/op-node:/data
+      - ./jwt:/jwt:ro
+    mem_limit: 1g
+    depends_on:
+      - op-reth
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+    networks:
+      - metal-internal
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: metal-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.listen-address=0.0.0.0:9090
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    mem_limit: 512m
+    networks:
+      - metal-internal
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    container_name: metal-grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    mem_limit: 512m
+    depends_on:
+      - prometheus
+    networks:
+      - metal-internal
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: metal-alertmanager
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.listen-address=0.0.0.0:9093
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+      - ./monitoring/alertmanager/secrets/smtp_password:/etc/alertmanager/secrets/smtp_password:ro
+    mem_limit: 128m
+    networks:
+      - metal-internal
+
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: metal-node-exporter
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker)($|/)
+    volumes:
+      - /:/host:ro,rslave
+    pid: host
+    mem_limit: 128m
+    networks:
+      - metal-internal
+
+networks:
+  metal-internal:
+    driver: bridge
+
+volumes:
+  prometheus-data:
+  grafana-data:
+  alertmanager-data:

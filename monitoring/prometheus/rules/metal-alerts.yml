@@ -1,0 +1,35 @@
+groups:
+  - name: metal-node-alerts
+    interval: 30s
+    rules:
+      - alert: MetalClientDown
+        expr: up{job=~"op-reth|op-node"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Metal client unavailable"
+          description: "{{ $labels.job }} has been unreachable for more than 2 minutes."
+
+      - alert: MetalDerivationErrors
+        expr: increase(op_node_default_derivation_errors_total[10m]) > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Metal derivation errors detected"
+          description: "More than 5 derivation errors occurred in the last 10 minutes."
+
+      - alert: MetalL2SyncStalled
+        expr: |
+          (changes(reth_blockchain_tree_canonical_chain_height[15m]) == 0)
+          and on()
+          (up{job="op-reth"} == 1)
+          and on()
+          (up{job="op-node"} == 1)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Metal L2 execution progress stalled"
+          description: "Canonical L2 height has not advanced for 15 minutes while both clients remain reachable."
