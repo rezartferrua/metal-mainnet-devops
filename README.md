@@ -313,3 +313,28 @@ and the derivation pipeline is required.
         ├── rpc-baseline.js
         └── results/
 ```
+
+## Monitoring and Alerting Evidence
+
+The following screenshots were captured from the deployed Metal mainnet monitoring stack.
+
+### Metal Mainnet Monitoring Dashboard
+
+The Grafana dashboard displays L2 block height, derivation activity, peer connectivity, and client availability. The execution client reached block 1,027 before synchronization stalled, as documented above.
+
+![Metal Mainnet Monitoring Dashboard](docs/evidence/grafana-metal.png)
+
+
+### Host Infrastructure Dashboard
+
+Grafana monitors server CPU, memory, disk utilization, disk I/O, and network activity using Node Exporter and Prometheus.
+
+![Host Infrastructure Dashboard](docs/evidence/grafana-host.png)
+
+### Alertmanager Email Notification
+
+A dedicated Gmail account (alerts.rezart@gmail.com) was created specifically for this assignment to send and receive monitoring alerts.
+
+Prometheus detected that the Metal L2 canonical block height had stopped advancing. The MetalL2SyncStalled alert fired, Alertmanager processed it, and Gmail successfully delivered the notification. This verifies the alerting pipeline end to end.
+
+![Alertmanager Email Notification](docs/evidence/email_alert_manager.png)
