@@ -3,6 +3,25 @@
 Deployment of a Metal mainnet OP Stack node with monitoring, alerting,
 JSON-RPC verification, and load testing.
 
+**Deployment:** Metal mainnet OP Stack node (`op-reth` and `op-node`) deployed with Docker Compose, Prometheus, Grafana, Alertmanager, and Node Exporter.
+
+**Verification:** RPC queries, k6 load testing, synchronization monitoring, email alert delivery, and an L1 RPC concurrency optimization experiment are documented.
+
+**Current limitation:** Initial block synchronization was observed, but sustained synchronization remains unresolved.
+
+## Reviewer Guide
+
+| Assessment requirement | Documentation |
+|---|---|
+| Architecture and deployment | [Architecture](#architecture) · [Start the deployment](#start-the-deployment) |
+| Machine and blockchain monitoring | [Monitoring](#monitoring) |
+| Synchronization-stall email alerts | [Alerting](#alerting) |
+| RPC queries and results | [RPC verification](#rpc-verification) |
+| Load testing | [Load testing](#load-testing) · `docs/performance.md` |
+| Optimization investigation | [L1 RPC Concurrency Optimization Experiment](#l1-rpc-concurrency-optimization-experiment) |
+| Reviewer credentials and access | [Reviewer Access](#reviewer-access) |
+| Dashboard and email evidence | [Monitoring and Alerting Evidence](#monitoring-and-alerting-evidence) |
+
 ## Architecture
 
 The deployment consists of six Docker Compose services:
