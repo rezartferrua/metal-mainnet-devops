@@ -42,6 +42,51 @@ flowchart TB
 - RAM: Approximately 6 GiB
 - Storage: Approximately 244 GiB
 
+## Deployment Strategy — Why Docker Compose?
+
+Docker Compose was selected to deploy and manage the Metal mainnet
+node and its monitoring infrastructure on a single Ubuntu VPS.
+
+The deployment consists of six interconnected services: `op-reth`,
+`op-node`, Prometheus, Grafana, Alertmanager, and Node Exporter.
+
+### Reasons for choosing Docker Compose
+
+- **Centralized configuration:** All six services are defined in a
+  single version-controlled `compose.yaml` file, rather than separate
+  Systemd unit files or individual `docker run` commands.
+- **Reproducibility:** Container images, startup arguments, resource
+  limits, networking, port mappings, persistent storage, and restart
+  policies are declared consistently.
+- **Service isolation:** Each component runs in its own container and
+  can be restarted or investigated independently.
+- **Internal networking:** Docker service discovery enables
+  communication between `op-node`, `op-reth`, and monitoring services
+  without exposing internal endpoints publicly.
+- **Data persistence:** Volumes and bind mounts preserve blockchain
+  databases, monitoring data, and configuration across restarts.
+- **Operational simplicity:** Deployment, log inspection, and service
+  lifecycle management use a consistent command interface.
+- **Recovery:** The `unless-stopped` restart policy supports automatic
+  recovery after unexpected container termination and host reboot.
+
+### Comparison with the alternatives
+
+**Systemd** is well suited to managing native Linux services, but
+would require separate unit definitions and dependency management
+for each component.
+
+**Standalone Docker** provides container isolation, but managing
+six related containers through individual `docker run` commands
+would increase configuration duplication and operational complexity.
+
+**Docker Compose** combines Docker's container isolation with
+declarative multi-service management, making it a practical choice
+for this single-server deployment.
+
+The main limitation is that Docker Compose does not provide
+automatic multi-host failover or high availability.
+
 ## Prerequisites
 
 Install Docker Engine with the Docker Compose plugin, Git, and curl.
