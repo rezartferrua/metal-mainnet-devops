@@ -96,6 +96,17 @@ the historical L1 data needed by the OP Stack derivation pipeline.
 
 An Ethereum Beacon API endpoint is also required for blob retrieval.
 
+## Obtain the Repository
+
+Clone the private repository after obtaining GitHub access:
+
+```bash
+git clone https://github.com/rezartferrua/metal-mainnet-devops.git
+cd metal-mainnet-devops
+```
+
+Run the following commands from the repository root.
+
 ## Configuration
 
 Copy the example environment file:
@@ -131,6 +142,9 @@ permissions to the UID/GID used by the Alertmanager container:
 ```bash
 mkdir -p monitoring/alertmanager/secrets
 chmod 700 monitoring/alertmanager/secrets
+read -rsp "SMTP application password: " SMTP_PASSWORD; echo
+printf "%s" "$SMTP_PASSWORD" > monitoring/alertmanager/secrets/smtp_password
+unset SMTP_PASSWORD
 chown 65534:65534 monitoring/alertmanager/secrets/smtp_password
 chmod 600 monitoring/alertmanager/secrets/smtp_password
 ```
@@ -151,6 +165,24 @@ All six services use the `unless-stopped` restart policy.
 
 Persistent storage is configured through Docker Compose volumes and
 bind mounts.
+
+## Verify Monitoring Services
+
+After starting the deployment, confirm that all six containers are running:
+
+```bash
+docker compose ps
+```
+
+Check Prometheus scrape target health:
+
+```bash
+curl -fsS http://127.0.0.1:9090/api/v1/targets
+```
+
+Verify that the `op-reth`, `op-node`, `node-exporter`, and `prometheus` targets report `health: up`.
+
+Grafana dashboards are provisioned automatically and can be verified through the Grafana web interface after connecting via SSH tunnel.
 
 ## Network exposure
 
