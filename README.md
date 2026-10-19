@@ -226,6 +226,16 @@ Alertmanager routes notifications through SMTP.
 
 Email notification delivery was tested successfully.
 
+### L2 Synchronization Stall Detection
+
+The `MetalL2SyncStalled` Prometheus rule monitors `reth_blockchain_tree_canonical_chain_height`. It fires when the canonical L2 height has not changed for 15 minutes, both `op-reth` and `op-node` remain reachable (`up == 1`), and the condition persists for another 5 minutes.
+
+Prometheus forwards the firing alert to Alertmanager, which sends an SMTP email to the configured Gmail recipient.
+
+**End-to-end verification:** During an actual synchronization stall, Prometheus reported the alert as `FIRING`, Alertmanager reported it as active through the `gmail-alerts` receiver, and Gmail received the notification. The screenshot is available at `docs/evidence/email_alert_manager.png`.
+
+The rule is defined in `monitoring/prometheus/rules/metal-alerts.yml`. It detects lack of block-height progress, not whether the node has reached the live network tip.
+
 ## Load testing
 
 Grafana k6 tested the local `eth_blockNumber` JSON-RPC endpoint.
