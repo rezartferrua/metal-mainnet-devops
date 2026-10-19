@@ -94,12 +94,49 @@ automatic multi-host failover or high availability.
 
 ## Prerequisites
 
-Install Docker Engine with the Docker Compose plugin, Git, and curl.
+The deployment requires Ubuntu 24.04 LTS, Docker Engine, Docker Compose, Git, and curl.
 
-An Ethereum mainnet execution RPC endpoint is required. It must provide
-the historical L1 data needed by the OP Stack derivation pipeline.
+Install the required system packages:
 
-An Ethereum Beacon API endpoint is also required for blob retrieval.
+```bash
+sudo apt update
+sudo apt install -y ca-certificates curl git
+```
+
+Install Docker Engine and Docker Compose from the official Docker repository:
+
+```bash
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+
+```bash
+printf "Types: deb\nURIs: https://download.docker.com/linux/ubuntu\nSuites: noble\nComponents: stable\nSigned-By: /etc/apt/keyrings/docker.asc\n" | sudo tee /etc/apt/sources.list.d/docker.sources
+```
+
+Install Docker and start the service:
+
+```bash
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+```
+
+Verify the installation:
+
+```bash
+docker --version
+docker compose version
+sudo docker run --rm hello-world
+```
+
+**External dependencies:**
+
+- **Ethereum mainnet execution RPC:** Must provide the historical L1 data required for Metal derivation.
+- **Ethereum Beacon API:** Must provide the required blob sidecars, including relevant historical blobs.
+
+Configure these endpoints using `L1_RPC_URL` and `L1_BEACON_URL` in `.env`. See the **Configuration** section.
 
 ## Obtain the Repository
 
