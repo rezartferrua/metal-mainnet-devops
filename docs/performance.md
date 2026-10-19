@@ -147,6 +147,32 @@ requests, not maximum sustainable throughput.
    block-height alerts. Process uptime alone is insufficient to
    establish blockchain synchronization health.
 
+### L1 RPC concurrency experiment
+
+We tested the `op-node` v1.19.3 flag `--l1.max-concurrency`,
+which controls the maximum number of concurrent requests to the L1
+RPC provider. The default is 10; we temporarily increased it to 20
+and recreated only the `op-node` container.
+
+| Observation | Default (10) | Experimental (20) |
+| --- | ---: | ---: |
+| Historical L1 backward-walk log entries in a 60-second sample | 227 | 227 |
+| Reported L2 block height | 40,389,026 | 40,389,026 |
+
+The sampled backward-walk log rate showed no improvement, and the
+reported L2 block height did not advance. No explicit RPC rate-limit
+or timeout errors were found in the inspected five-minute log window.
+However, derivation-reset and possible L1 reorganization warnings
+were present.
+
+These short, non-controlled samples are diagnostic observations,
+not a rigorous throughput benchmark. Backward-walk log entries
+are also not a direct measure of RPC request throughput. The
+experiment did not establish that higher concurrency improves
+synchronization. We therefore removed the flag, validated the
+Compose configuration, and recreated `op-node` to restore the
+default of 10. Blockchain data was preserved.
+
 No optimization is claimed to have improved throughput without
 controlled before-and-after measurements.
 
