@@ -174,6 +174,14 @@ curl -sS http://127.0.0.1:8545 \
   -d '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["latest",false],"id":1}'
 ```
 
+Example observed `eth_blockNumber` response during initial synchronization:
+
+```json
+{"jsonrpc":"2.0","id":1,"result":"0x403"}
+```
+
+The hexadecimal block number `0x403` equals **1,027** in decimal. This is a recorded synchronization milestone, not a claim about the current chain head.
+
 These methods were verified to return valid Metal mainnet data.
 
 ## Monitoring
@@ -261,9 +269,12 @@ The Metal mainnet execution client started from block 0 and
 successfully imported L2 blocks through height 1,027.
 Peer connectivity and JSON-RPC block-height queries were verified.
 
-Canonical L2 block progression subsequently stalled at height
-1,027. The op-node logs showed repeated derivation resets and
-forkchoice synchronization errors.
+The initial verified import milestone was block 1,027. Subsequent
+execution RPC queries reported a higher block number, but op-node
+continued to report incomplete consensus synchronization. Its logs
+showed derivation resets and forkchoice synchronization errors.
+Therefore, a higher execution block number alone should not be
+interpreted as healthy end-to-end synchronization.
 
 Prometheus detected the stalled block height, fired the
 `MetalL2SyncStalled` alert, and Alertmanager successfully
@@ -293,26 +304,7 @@ and the derivation pipeline is required.
 
 ## Project structure
 
-```text
-.
-├── compose.yaml
-├── .env.example
-├── .gitignore
-├── README.md
-├── docs/
-│   └── performance.md
-├── monitoring/
-│   ├── alertmanager/
-│   ├── grafana/
-│   │   ├── dashboards/
-│   │   └── provisioning/
-│   └── prometheus/
-│       └── rules/
-└── tests/
-    └── k6/
-        ├── rpc-baseline.js
-        └── results/
-```
+See the tracked project files below for deployment configuration, documentation, monitoring, and test artifacts.
 
 ## Monitoring and Alerting Evidence
 
