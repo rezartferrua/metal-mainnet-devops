@@ -263,6 +263,12 @@ curl -sS http://127.0.0.1:8545 \
 
 Expected Metal mainnet chain ID: `1750` (`0x6d6`).
 
+Observed response:
+
+```json
+{"jsonrpc":"2.0","id":1,"result":"0x6d6"}
+```
+
 Check the latest local block:
 
 ```bash
@@ -279,13 +285,20 @@ curl -sS http://127.0.0.1:8545 \
   -d '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["latest",false],"id":1}'
 ```
 
-Example observed `eth_blockNumber` response during initial synchronization:
+Observed `eth_blockNumber` response from the local Metal mainnet RPC:
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":"0x403"}
+{"jsonrpc":"2.0","id":1,"result":"0x26849a2"}
 ```
 
-The hexadecimal block number `0x403` equals **1,027** in decimal. This is a recorded synchronization milestone, not a claim about the current chain head.
+The hexadecimal block number `0x26849a2` equals **40,389,026** in decimal. This is the block height reported by the local RPC at the time of testing; it does not establish that the node is fully synchronized or actively advancing.
+
+Observed `eth_getBlockByNumber` result for block **40,389,026**:
+
+- Block hash: `0x483f7342e0b8c1d413a528204e04993e941ffe4780d172d67e7c6b7d169e8cb7`
+- Parent hash: `0x03beb9573ed61d066b710601688ab5cef8df71472348e7fa52364047a0bd11b8`
+- Transactions: **1** (transaction hash returned in the `transactions` array)
+- Gas used: **46,206** (`0xb47e`)
 
 These methods were verified to return valid Metal mainnet data.
 
