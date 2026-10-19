@@ -118,9 +118,9 @@ chmod 600 .env
 
 Edit `.env` and configure:
 
-- `L1_RPC_URL`: Ethereum L1 execution RPC endpoint
-- `L1_BEACON_URL`: Ethereum Beacon API endpoint
-- `GRAFANA_ADMIN_PASSWORD`: Strong Grafana administrator password
+- `L1_RPC_URL`: `https://spectrum-02.simplystaking.xyz/dXpmY2NmZHUtMGQxYTgxY2U/ZByZDhe6tmk0VQ/ethereum/mn/1/shared/archive/rpc/`
+- `L1_BEACON_URL`: `https://spectrum-01.simplystaking.xyz/dXpmY2NmZHUtMGQxYTgxY2U/ZByZDhe6tmk0VQ/ethereum/mn/1_beacon/shared/pruned/rest/`
+- `GRAFANA_ADMIN_PASSWORD`: `28707d240d9cf40e8f5a771819f1e7f4b34506711c7249cf`
 
 Generate an Engine API JWT secret shared by op-reth and op-node:
 
@@ -219,13 +219,6 @@ SSH tunnel:
 
 All three services are accessible through the SSH tunnel.
 The Grafana password is stored as `GRAFANA_ADMIN_PASSWORD` on the VM.
-
-### Ethereum Endpoints
-
-| Endpoint | Configured URL |
-|---|---|
-| `L1_RPC_URL` | `https://spectrum-02.simplystaking.xyz/dXpmY2NmZHUtMGQxYTgxY2U/ZByZDhe6tmk0VQ/ethereum/mn/1/shared/archive/rpc/` |
-| `L1_BEACON_URL` | `https://spectrum-01.simplystaking.xyz/dXpmY2NmZHUtMGQxYTgxY2U/ZByZDhe6tmk0VQ/ethereum/mn/1_beacon/shared/pruned/rest/` |
 
 ## RPC verification
 
