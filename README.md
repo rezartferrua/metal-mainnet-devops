@@ -197,15 +197,8 @@ Grafana dashboards are provisioned automatically and can be verified through the
 
 Management interfaces are intentionally not exposed directly to the internet.
 
-To access Grafana from a workstation, use an SSH tunnel:
-
-```bash
-ssh -L 3000:127.0.0.1:3000 USER@SERVER_IP
-```
-
-Then open `http://127.0.0.1:3000`.
-
-The Grafana username is `admin`; the password is configured in `.env`.
+Remote access to management interfaces is provided through SSH port forwarding.
+See the **Reviewer Access** section for connection instructions and credentials.
 
 ## Reviewer Access
 
