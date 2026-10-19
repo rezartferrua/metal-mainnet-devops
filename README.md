@@ -156,23 +156,40 @@ Never commit `.env`, JWT secrets, SMTP passwords, or blockchain databases.
 
 ## Start the deployment
 
+The complete Metal mainnet node and monitoring stack are deployed using
+the version-controlled `compose.yaml` file. Docker Compose manages all six
+services, including their networking, storage mounts, and restart policies.
+
+The deployment follows three steps:
+
+1. Validate the Compose configuration and environment variables.
+2. Start the services in detached mode.
+3. Verify that all six containers are running.
+
+
 ```bash
+docker compose config --quiet
 docker compose up -d
 docker compose ps
 ```
 
-All six services use the `unless-stopped` restart policy.
+### Inspect Startup Logs
 
-Persistent storage is configured through Docker Compose volumes and
-bind mounts.
-
-## Verify Monitoring Services
-
-After starting the deployment, confirm that all six containers are running:
+Check the blockchain clients for startup errors, L1 connectivity issues, and synchronization activity:
 
 ```bash
-docker compose ps
+docker compose logs --tail=100 op-reth op-node
 ```
+
+Check the monitoring services independently:
+
+```bash
+docker compose logs --tail=50 prometheus grafana alertmanager node-exporter
+```
+
+A running container does not necessarily mean that the blockchain node is fully synchronized.
+
+### Verify Monitoring Services
 
 Check Prometheus scrape target health:
 
@@ -183,6 +200,20 @@ curl -fsS http://127.0.0.1:9090/api/v1/targets
 Verify that the `op-reth`, `op-node`, `node-exporter`, and `prometheus` targets report `health: up`.
 
 Grafana dashboards are provisioned automatically and can be verified through the Grafana web interface after connecting via SSH tunnel.
+
+### Persistence and Recovery
+
+Blockchain databases and monitoring data use persistent storage configured in `compose.yaml`. Container recreation does not intentionally delete these files.
+
+All six services use the `unless-stopped` restart policy to support recovery after unexpected container termination or host reboot.
+
+To restart an individual service without restarting the entire stack:
+
+```bash
+docker compose restart op-node
+```
+
+Docker Compose manages container lifecycles but does not guarantee successful blockchain synchronization or recovery from application-level stalls.
 
 ## Network exposure
 
