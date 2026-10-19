@@ -186,27 +186,63 @@ These methods were verified to return valid Metal mainnet data.
 
 ## Monitoring
 
-Prometheus scrapes metrics from:
+Prometheus collects metrics from four targets: `op-reth`, `op-node`,
+Node Exporter, and Prometheus itself. Grafana visualizes these metrics
+through two automatically provisioned dashboards.
 
-- Prometheus itself
-- op-reth
-- op-node
-- Node Exporter
+### Metal Mainnet Node Monitoring
 
-Prometheus configuration:
+The blockchain dashboard provides visibility into synchronization
+progress, execution activity, peer connectivity, and client health.
 
-```text
-monitoring/prometheus/prometheus.yml
-```
+| Grafana panel | What is monitored | Operational purpose |
+|---|---|---|
+| L2 Unsafe Head | Latest unsafe L2 block reported by op-node | Tracks consensus-side L2 progress |
+| L2 Buffered Unsafe Block | Highest buffered unsafe L2 block | Highlights gaps between received and processed blocks |
+| L1 Derivation Position | Ethereum L1 derivation progress | Indicates whether L1 data processing advances |
+| Historical Headers Downloaded | Historical block header download progress | Shows execution-client synchronization activity |
+| op-node Connected Peers | Number of connected P2P peers | Identifies peer connectivity issues |
+| Derivation Pipeline Resets (5m) | Derivation resets over five minutes | Highlights recurring synchronization problems |
+| Client Metrics Availability | Prometheus scrape status of op-reth and op-node | Detects unreachable clients |
+| Executed L2 Block Height | Canonical L2 execution block height | Tracks execution progress and detects stalls |
 
-Grafana dashboards:
+The dashboard helps distinguish between different failure scenarios.
+For example, a node may have connected peers and receive unsafe blocks
+while its executed L2 height remains unchanged.
 
-```text
-monitoring/grafana/dashboards/metal-node.json
-monitoring/grafana/dashboards/host-infrastructure.json
-```
+### Host Infrastructure Monitoring
 
-Dashboards are provisioned automatically.
+The infrastructure dashboard uses Node Exporter metrics to monitor
+the underlying Ubuntu VPS.
+
+| Grafana panel | What is monitored | Operational purpose |
+|---|---|---|
+| CPU Usage | Host CPU utilization | Identifies CPU pressure |
+| Memory Usage | Host RAM utilization | Identifies memory pressure |
+| Root Disk Usage | Root filesystem utilization | Detects storage capacity risks |
+| Disk Read Throughput | Disk read activity | Helps investigate storage workloads |
+| Disk Write Throughput | Disk write activity | Helps investigate storage workloads |
+| Network Receive | Incoming network traffic | Tracks network activity |
+| Network Transmit | Outgoing network traffic | Tracks network activity |
+
+Monitoring infrastructure resources is particularly important for
+blockchain nodes because synchronization can generate sustained CPU,
+memory, storage, and network workloads.
+
+### Monitoring Configuration
+
+- Prometheus scrape configuration:
+  `monitoring/prometheus/prometheus.yml`
+- Blockchain dashboard:
+  `monitoring/grafana/dashboards/metal-node.json`
+- Infrastructure dashboard:
+  `monitoring/grafana/dashboards/host-infrastructure.json`
+
+Both Grafana dashboards are provisioned automatically during deployment.
+
+Prometheus also evaluates synchronization and availability alert rules.
+Firing alerts are forwarded to Alertmanager for email notification,
+as documented in the following section.
 
 ## Alerting
 
