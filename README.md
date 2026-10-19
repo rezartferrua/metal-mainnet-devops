@@ -241,6 +241,18 @@ Run the stress test with `k6 run tests/k6/rpc-stress.js`.
 These results do not establish maximum sustainable throughput.
 See `docs/performance.md` for methodology, results, and limitations.
 
+### Performance results
+
+| Test | Requests | Avg. throughput | p95 latency | Failures |
+|---|---:|---:|---:|---:|
+| 1 VU | 30 | 1.00 req/s | 2.06 ms | 0 |
+| 10 VUs | 600 | 9.98 req/s | 1.68 ms | 0 |
+| 50 VUs | 3,000 | 49.88 req/s | 2.87 ms | 0 |
+| Up to 300 VUs | 58,442 | 149.57 req/s | 1.10 ms | 0 |
+| **Total** | **62,072** | - | - | **0** |
+
+All 62,072 requests succeeded. The stress test averaged 149.57 req/s across its ramp-up and ramp-down, not at a sustained peak. Results apply to local `eth_blockNumber` queries on a node that was not fully synchronized; they do not establish maximum throughput or production readiness.
+
 ## Operational checks
 
 Inspect running services:
