@@ -204,17 +204,28 @@ See the **Reviewer Access** section for connection instructions and credentials.
 
 Simply Staking reviewers can use their existing VM SSH credentials.
 
+- **VPS hostname:** `interview-task-svc-ca-05`
+- **SSH username:** `chepuxlbrlwevespavuc`
+- **SSH password:** `S8eboke$=+$z&qed8ItRop-i03lfro`
+
 SSH tunnel:
-`ssh -L 3000:localhost:3000 -L 9090:localhost:9090 -L 9093:localhost:9093 USER@SERVER_IP`
+`ssh -L 3000:localhost:3000 -L 9090:localhost:9090 -L 9093:localhost:9093 chepuxlbrlwevespavuc@50.21.167.135`
 
 | Service | URL | Credentials |
 |---|---|---|
-| Grafana | http://localhost:3000 | `admin`; password in `/opt/metal-node/.env` |
+| Grafana | http://localhost:3000 | `admin` / `28707d240d9cf40e8f5a771819f1e7f4b34506711c7249cf` |
 | Prometheus | http://localhost:9090 | No application login |
 | Alertmanager | http://localhost:9093 | No application login |
 
 All three services are accessible through the SSH tunnel.
 The Grafana password is stored as `GRAFANA_ADMIN_PASSWORD` on the VM.
+
+### Ethereum Endpoints
+
+| Endpoint | Configured URL |
+|---|---|
+| `L1_RPC_URL` | `https://spectrum-02.simplystaking.xyz/dXpmY2NmZHUtMGQxYTgxY2U/ZByZDhe6tmk0VQ/ethereum/mn/1/shared/archive/rpc/` |
+| `L1_BEACON_URL` | `https://spectrum-01.simplystaking.xyz/dXpmY2NmZHUtMGQxYTgxY2U/ZByZDhe6tmk0VQ/ethereum/mn/1_beacon/shared/pruned/rest/` |
 
 ## RPC verification
 
