@@ -417,6 +417,22 @@ See `docs/performance.md` for methodology, results, and limitations.
 
 All 62,072 requests succeeded. The stress test averaged 149.57 req/s across its ramp-up and ramp-down, not at a sustained peak. Results apply to local `eth_blockNumber` queries on a node that was not fully synchronized; they do not establish maximum throughput or production readiness.
 
+### L1 RPC Concurrency Optimization Experiment
+
+Based on publicly available open-source documentation for `op-node`, we selected the `--l1.max-concurrency` flag for a limited optimization experiment, increasing its value from the default of 10 to 20.
+
+The experiment was conducted while the node was experiencing synchronization difficulties, limiting our ability to evaluate performance improvements. No measurable benefit was demonstrated in the observed L1 processing activity or L2 block progression. The flag was therefore reverted to its default value.
+
+Detailed methodology, results, and limitations are documented in `docs/performance.md`.
+
+### L1 RPC Concurrency Optimization Experiment
+
+Based on publicly available open-source documentation for `op-node`, we selected the `--l1.max-concurrency` flag for a limited optimization experiment, increasing its value from the default of 10 to 20.
+
+The experiment was conducted while the node was experiencing synchronization difficulties, limiting our ability to evaluate performance improvements. No measurable benefit was demonstrated in the observed L1 processing activity or L2 block progression. The flag was therefore reverted to its default value.
+
+Detailed methodology, results, and limitations are documented in `docs/performance.md`.
+
 ## Operational checks
 
 Inspect running services:
