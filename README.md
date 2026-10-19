@@ -36,11 +36,16 @@ flowchart TB
 
 ## Host environment
 
-- Operating system: Ubuntu 24.04
-- Container orchestration: Docker Compose
-- CPU: 4 vCPUs
-- RAM: Approximately 6 GiB
-- Storage: Approximately 244 GiB
+- Operating system: Ubuntu 24.04.2 LTS
+- Linux kernel: 6.8.0-147-generic
+- Virtualization platform: VMware
+- CPU: 4 vCPUs (Intel Xeon Gold 6246R @ 3.40 GHz)
+- RAM: 5.8 GiB
+- Storage: 250 GB virtual disk (244 GiB root filesystem)
+- Disk type: Non-rotational virtual disk (SSD-backed storage not verified)
+- Swap: Not configured
+- Container runtime: Docker Engine 29.9.1
+- Container orchestration: Docker Compose v5.6.0
 
 ## Deployment Strategy — Why Docker Compose?
 
