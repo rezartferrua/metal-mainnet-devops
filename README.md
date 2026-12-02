@@ -9,7 +9,7 @@ JSON-RPC verification, and load testing.
 
 **Current limitation:** Initial block synchronization was observed, but sustained synchronization remains unresolved.
 
-## Reviewer Guide
+## Guide
 
 | Assessment requirement | Documentation |
 |---|---|
@@ -179,9 +179,9 @@ chmod 600 .env
 
 Edit `.env` and configure:
 
-- `L1_RPC_URL`: `https://spectrum-02.simplystaking.xyz/dXpmY2NmZHUtMGQxYTgxY2U/ZByZDhe6tmk0VQ/ethereum/mn/1/shared/archive/rpc/`
-- `L1_BEACON_URL`: `https://spectrum-01.simplystaking.xyz/dXpmY2NmZHUtMGQxYTgxY2U/ZByZDhe6tmk0VQ/ethereum/mn/1_beacon/shared/pruned/rest/`
-- `GRAFANA_ADMIN_PASSWORD`: `28707d240d9cf40e8f5a771819f1e7f4b34506711c7249cf`
+- `L1_RPC_URL`: 
+- `L1_BEACON_URL`: 
+- `GRAFANA_ADMIN_PASSWORD`: 
 
 Generate an Engine API JWT secret shared by op-reth and op-node:
 
@@ -292,25 +292,7 @@ Management interfaces are intentionally not exposed directly to the internet.
 Remote access to management interfaces is provided through SSH port forwarding.
 See the **Reviewer Access** section for connection instructions and credentials.
 
-## Reviewer Access
 
-Simply Staking reviewers can use their existing VM SSH credentials.
-
-- **VPS hostname:** `interview-task-svc-ca-05`
-- **SSH username:** `chepuxlbrlwevespavuc`
-- **SSH password:** `S8eboke$=+$z&qed8ItRop-i03lfro`
-
-SSH tunnel:
-`ssh -L 3000:localhost:3000 -L 9090:localhost:9090 -L 9093:localhost:9093 chepuxlbrlwevespavuc@50.21.167.135`
-
-| Service | URL | Credentials |
-|---|---|---|
-| Grafana | http://localhost:3000 | `admin` / `28707d240d9cf40e8f5a771819f1e7f4b34506711c7249cf` |
-| Prometheus | http://localhost:9090 | No application login |
-| Alertmanager | http://localhost:9093 | No application login |
-
-All three services are accessible through the SSH tunnel.
-The Grafana password is stored as `GRAFANA_ADMIN_PASSWORD` on the VM.
 
 ## RPC verification
 
